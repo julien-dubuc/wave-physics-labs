@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physique des ondes — houle, marée, diffraction</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/instrument-serif@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/instrument-serif@5/400-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5/500.css">
+<style>
+  :root{
+    --bg:#071722; --bg2:#0b202d; --line:#1d3a48; --ink:#ebe4d2; --mute:#8ea8a5; --dim:#5d7b7e;
+    --coral:#f07a52; --teal:#4fb3ac; --sand:#d9c9a3;
+    --serif:"Instrument Serif", Georgia, serif;
+    --sans:"IBM Plex Sans", system-ui, sans-serif;
+    --mono:"IBM Plex Mono", ui-monospace, monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+  body{overflow-x:hidden}
+  a{color:inherit}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 32px}
+
+  /* hero */
+  .hero{position:relative;height:100vh;min-height:620px;overflow:hidden}
+  .hero canvas{position:absolute;inset:0;width:100%;height:100%}
+  .hero .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,15,22,.86) 0%,rgba(5,15,22,.6) 40%,rgba(5,15,22,0) 62%)}
+  .hero .txt{position:absolute;left:0;right:0;bottom:9vh}
+  .kicker{font:500 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+  h1{font:400 clamp(64px,10vw,148px)/.9 var(--serif);letter-spacing:-.01em;margin:18px 0 26px}
+  h1 em{font-style:italic;color:var(--sand)}
+  .lede{max-width:470px;color:#c9d3cd;font-size:17px}
+  .meta{display:flex;gap:28px;margin-top:30px;font:12px/1.5 var(--mono);color:var(--mute)}
+  .meta b{display:block;color:var(--ink);font-weight:500}
+  .scroll{position:absolute;right:32px;bottom:9vh;font:12px var(--mono);color:var(--mute);writing-mode:vertical-rl;letter-spacing:.14em}
+
+  /* sections */
+  section.tp{padding:120px 0 40px;border-top:1px solid var(--line)}
+  .head{display:grid;grid-template-columns:120px 1fr;gap:24px;align-items:baseline;margin-bottom:44px}
+  .num{font:400 64px/1 var(--serif);color:var(--coral)}
+  h2{font:400 clamp(36px,4.6vw,58px)/1.02 var(--serif)}
+  h2 em{color:var(--sand)}
+  .tag{font:12px var(--mono);color:var(--mute);margin-top:10px;letter-spacing:.04em}
+  .grid{display:grid;grid-template-columns:340px 1fr;gap:48px}
+  .prose p{color:#c4cfca;margin-bottom:16px;font-size:15.5px}
+  .prose p strong{color:var(--ink);font-weight:500}
+  .eq{font:italic 22px/1.4 var(--serif);color:var(--ink);padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:22px 0}
+  .eq small{display:block;font:11px var(--mono);font-style:normal;color:var(--dim);letter-spacing:.06em;margin-top:4px}
+  figure{background:var(--bg2);border:1px solid var(--line)}
+  figure canvas{display:block;width:100%}
+  figcaption{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line);font:12px/1.5 var(--mono);color:var(--mute)}
+  .ctrl{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 16px;border-top:1px solid var(--line);font:12px var(--mono);color:var(--mute)}
+  .ctrl label{display:flex;align-items:center;gap:10px}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:180px;height:2px;background:var(--line);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--coral);cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:var(--coral);cursor:pointer}
+  .val{color:var(--ink);min-width:44px;display:inline-block}
+  .readout{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+  .readout div{padding:12px 16px;border-right:1px solid var(--line);font:11px var(--mono);color:var(--dim);letter-spacing:.05em}
+  .readout div:last-child{border-right:0}
+  .readout b{display:block;font:500 19px/1.4 var(--mono);color:var(--ink);letter-spacing:0;margin-top:2px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font:12px var(--mono);color:var(--mute);background:none;border:1px solid var(--line);padding:5px 10px;cursor:pointer}
+  .chip.on{color:var(--bg);background:var(--teal);border-color:var(--teal)}
+  .chip.nl.on{background:var(--coral);border-color:var(--coral)}
+
+  table{width:100%;border-collapse:collapse;font:13px/1.4 var(--mono);margin-top:28px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+  th{font-weight:500;color:var(--dim);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+  td{color:#c4cfca}
+  td.ok{color:var(--teal)} td.ko{color:var(--coral)}
+  .note{font:12px/1.6 var(--mono);color:var(--dim);margin-top:14px}
+  .two{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}
+
+  footer{border-top:1px solid var(--line);margin-top:120px;padding:40px 0 60px;font:12px/1.7 var(--mono);color:var(--dim)}
+  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px}
+
+  @media (max-width:900px){
+    .grid,.two{grid-template-columns:1fr}
+    .head{grid-template-columns:1fr;gap:6px}
+    .readout{grid-template-columns:repeat(2,1fr)}
+    .readout div:nth-child(2){border-right:0}
+    .scroll{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <canvas id="hero"></canvas>
+  <div class="shade"></div>
+  <div class="txt"><div class="wrap">
+    <div class="kicker">SeaTech Toulon · SYSMER · 2025</div>
+    <h1>Physique<br><em>des ondes</em></h1>
+    <p class="lede">Trois travaux pratiques sur les ondes de surface : une houle qui se réfléchit sur une plage, une année de marée décomposée par FFT, et une onde qui se diffracte en traversant une digue percée.</p>
+    <div class="meta">
+      <div><b>Auteur</b>Julien Dubuc</div>
+      <div><b>Outils</b>canal à houle, bassin, MATLAB</div>
+    </div>
+  </div></div>
+  <div class="scroll">défiler ↓</div>
+</header>
+
+<!-- TP1 -->
+<section class="tp"><div class="wrap">
+  <div class="head">
+    <div class="num">01</div>
+    <div><h2>Réflexion de la houle <em>sur une plage</em></h2>
+      <div class="tag">TP1 · canal à houle · tuteur V. Rey</div></div>
+  </div>
+  <div class="grid">
+    <div class="prose">
+      <p>Une houle arrive sur une plage inclinée. Une partie de l'énergie est dissipée, le reste repart vers le large. L'onde incidente et l'onde réfléchie se superposent et forment une <strong>enveloppe</strong> dont l'amplitude varie le long du canal.</p>
+      <p>En mesurant cette enveloppe avec une sonde résistive, on lit directement ses extrema, et deux formules suffisent pour retrouver l'onde incidente et le coefficient de réflexion.</p>
+      <div class="eq">a<sub>i</sub> = (A<sub>max</sub> + A<sub>min</sub>) / 2<br>R = (A<sub>max</sub> − A<sub>min</sub>) / (A<sub>max</sub> + A<sub>min</sub>)
+        <small>L'ENVELOPPE A UNE PÉRIODE SPATIALE λ/2</small></div>
+      <p>Faites varier R : à R = 0 la surface avance sans déformer son enveloppe, quand R grandit des ventres et des nœuds apparaissent.</p>
+    </div>
+    <div>
+      <figure>
+        <canvas id="c1" height="340"></canvas>
+        <div class="ctrl">
+          <label>Coefficient de réflexion R <input id="r1" type="range" min="0" max="0.9" step="0.01" value="0.22"><span class="val" id="r1v">0.22</span></label>
+        </div>
+        <div class="readout">
+          <div>A<sub>max</sub><b id="o1a">—</b></div>
+          <div>A<sub>min</sub><b id="o1b">—</b></div>
+          <div>a<sub>i</sub><b id="o1c">—</b></div>
+          <div>R mesuré<b id="o1d">—</b></div>
+        </div>
+        <figcaption><span>Fig. 1 — houle incidente (pointillés), réfléchie (trait fin), surface totale et enveloppe</span><span>amplitudes en a<sub>i</sub></span></figcaption>
+      </figure>
+      <table>
+        <thead><tr><th>Test</th><th>Période</th><th>Pente</th><th>Observation</th><th>A<sub>max</sub> / A<sub>min</sub></th><th>Ir</th><th>R</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>0,7 s</td><td>17,5°</td><td class="ko">déferlement</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td>2</td><td>1,5 s</td><td>17,5°</td><td class="ok">réflexion</td><td>16,81 / 10,90</td><td>1,04</td><td>0,21</td></tr>
+          <tr><td>3</td><td>0,7 s</td><td>25°</td><td class="ko">déferlement</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td>4</td><td>1,5 s</td><td>25°</td><td class="ok">réflexion</td><td>17,06 / 10,48</td><td>1,64</td><td>0,24</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Valeurs du rapport (A en unités de l'étalonnage). R est recalculé ici avec la formule ci-contre. Aux courtes périodes la houle déferle : l'énergie est dissipée et l'enveloppe n'a plus d'extrema exploitables.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- TP2 -->
+<section class="tp"><div class="wrap">
+  <div class="head">
+    <div class="num">02</div>
+    <div><h2>Une année de marée, <em>décomposée</em></h2>
+      <div class="tag">TP2 · données Ifremer, réseau HTM-NET · tuteur O. Le Calve</div></div>
+  </div>
+  <div class="grid">
+    <div class="prose">
+      <p>Le niveau de la mer est enregistré pendant un an. Une FFT sur toute la série fait ressortir des pics à des périodes précises : <strong>autour de 24 h</strong> (diurnes), <strong>12 h</strong> (semi-diurnes) et <strong>6 h</strong> (quart-diurnes).</p>
+      <p>Avec un an de données, la résolution Δf = 1/T<sub>obs</sub> ≈ 3,2·10<sup>−8</sup> Hz suffit à séparer S2 (12,00 h) et K2 (11,97 h).</p>
+      <p>Les pics à 6 h n'existent pas dans le forçage astronomique : ils viennent d'<strong>interactions non linéaires</strong> (M4 = 2·M2, MS4 = M2 + S2, MN4 = M2 + N2).</p>
+      <div class="eq">η(t) = Σ A<sub>i</sub> cos(2π f<sub>i</sub> t + φ<sub>i</sub>)
+        <small>RECONSTRUCTION À 7 COMPOSANTES</small></div>
+      <p>Activez les composantes pour reconstruire le signal. Les battements entre M2 et S2 donnent les cycles de vives-eaux et mortes-eaux.</p>
+    </div>
+    <div>
+      <figure>
+        <canvas id="c2" height="300"></canvas>
+        <div class="ctrl"><div class="chips" id="chips"></div></div>
+        <canvas id="c2s" height="150" style="border-top:1px solid var(--line)"></canvas>
+        <figcaption><span>Fig. 2 — signal reconstruit sur 15 jours (haut) et raies du spectre (bas)</span><span>niveau en cm</span></figcaption>
+      </figure>
+      <p class="note">Amplitudes lues sur les spectres du rapport (M2 et O1 lues graphiquement, donc approximatives). Phases mises à zéro pour l'illustration. Le signal mesuré varie bien plus (±20 à 30 cm) à cause du vent, de la pression et des effets locaux.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- TP3 -->
+<section class="tp"><div class="wrap">
+  <div class="head">
+    <div class="num">03</div>
+    <div><h2>Flux d'énergie : onde plane, <em>onde cylindrique</em></h2>
+      <div class="tag">TP3 · bassin d'essai SeaTech · tutrice L. Chauche</div></div>
+  </div>
+  <div class="grid">
+    <div class="prose">
+      <p>Un batteur génère une houle à <strong>f = 2,5 Hz</strong> (λ ≈ 0,25 m, eau profonde puisque h = 1,05 m). Elle traverse une digue percée d'une ouverture centrale.</p>
+      <p>En amont l'onde est plane : son amplitude, donc son flux d'énergie, reste constant. En aval l'ouverture devient une source et l'onde s'étale en cercles : l'énergie se répartit sur un front de plus en plus long.</p>
+      <div class="eq">E = ½ ρ g a² &nbsp;·&nbsp; E<sub>t</sub> = E · C<sub>g</sub><br>η(r,t) = (a/√r) cos(kr − ωt) ⟹ E<sub>t</sub> ∝ 1/r
+        <small>C<sub>g</sub> = ω / 2k ≈ 0,31 m/s</small></div>
+      <p>Trois sondes fixes en amont, trois sondes déplacées à 0,50 m, 1,00 m et 1,35 m de la fente en aval.</p>
+    </div>
+    <div>
+      <figure>
+        <canvas id="c3" height="380"></canvas>
+        <canvas id="c3e" height="240" style="border-top:1px solid var(--line)"></canvas>
+        <figcaption><span>Fig. 3 — bassin vu de dessus avec les sondes, puis flux mesuré en fonction de r</span><span>E<sub>t</sub> en W/m</span></figcaption>
+      </figure>
+      <p class="note">Flux calculés dans le rapport : 0,153 en amont ; 0,0685 · 0,0283 · 0,0198 en aval. La courbe pointillée est un ajustement C/r sur ces trois points.</p>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div>Physique des ondes — TP1 à TP3<br>SeaTech, Université de Toulon, 2025</div>
+  <div>Julien Dubuc</div>
+</div></footer>
+
+<script>
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C = {ink:css('--ink'), mute:css('--mute'), dim:css('--dim'), line:css('--line'), coral:css('--coral'), teal:css('--teal'), sand:css('--sand'), bg2:css('--bg2')};
+const MONO = '11px "IBM Plex Mono", monospace';
+
+function fit(cv){
+  const w = cv.clientWidth, h = +cv.getAttribute('height');
+  cv.style.height = h + 'px';
+  cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR);
+  const ctx = cv.getContext('2d'); ctx.setTransform(DPR,0,0,DPR,0,0);
+  return {ctx, w, h};
+}
+// run a draw loop only while the canvas is on screen
+function loop(el, draw){
+  let on = false, raf = 0, t0 = performance.now();
+  requestAnimationFrame(() => draw(0.8));
+  const tick = now => { draw((now - t0) / 1000); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => { const v = es[0].isIntersecting;
+    if (v && !on){ on = true; raf = requestAnimationFrame(tick); } else if (!v){ on = false; cancelAnimationFrame(raf); } }).observe(el);
+}
+
+/* ---------- water field renderer (hero + TP3) ---------- */
+function waterField(cv, opts){
+  const scale = opts.scale || 4;
+  let W, H, gw, gh, img, R, TH, off = document.createElement('canvas'), octx = off.getContext('2d'), ctx;
+  function resize(){
+    const r = cv.getBoundingClientRect(); W = r.width; H = r.height;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    ctx = cv.getContext('2d'); ctx.setTransform(DPR,0,0,DPR,0,0);
+    gw = Math.ceil(W / scale); gh = Math.ceil(H / scale);
+    off.width = gw; off.height = gh; img = octx.createImageData(gw, gh);
+    R = new Float32Array(gw * gh); TH = new Float32Array(gw * gh);
+    const sx = opts.wall * gw, sy = opts.slitY * gh;
+    for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++){
+      const dx = i - sx, dy = j - sy; R[j*gw+i] = Math.hypot(dx, dy); TH[j*gw+i] = Math.atan2(dy, dx);
+    }
+  }
+  const deep=[6,20,31], mid=[24,92,104], foam=[214,236,229];
+  function draw(t){
+    const lam = opts.lam * gw, k = 2*Math.PI/lam, w = 2*Math.PI*opts.speed, sx = opts.wall*gw, d = img.data;
+    const r0 = lam * 0.8;
+    // compute height, then shade with the x-gradient
+    const eta = draw.buf && draw.buf.length === gw*gh ? draw.buf : (draw.buf = new Float32Array(gw*gh));
+    for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++){
+      const p = j*gw+i; let e;
+      if (i < sx) e = 0.8*Math.cos(k*i - w*t) + 0.2*Math.cos(k*(2*sx - i) - w*t);
+      else { const r = R[p], c = Math.cos(TH[p]);
+        e = Math.sqrt(r0/Math.max(r, r0)) * Math.cos(k*r + k*sx - w*t) * (0.35 + 0.65*c*c) * Math.min(1, (i-sx)/6); }
+      eta[p] = e;
+    }
+    for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++){
+      const p = j*gw+i;
+      const gx = (eta[p + (i < gw-1 ? 1 : 0)] - eta[p - (i > 0 ? 1 : 0)]) * 0.5;
+      const gy = (eta[p + (j < gh-1 ? gw : 0)] - eta[p - (j > 0 ? gw : 0)]) * 0.5;
+      const light = Math.min(1, Math.max(0, 0.5 - 3.6*(gx*0.6 + gy*0.8) * (scale/1.2)));
+      const h = Math.min(1, Math.max(0, (eta[p] + 1.1)/2.2));
+      let tt = Math.min(1, Math.max(0, 0.62*h + 0.48*light - 0.05));
+      let a, b, u; if (tt < 0.55){ a = deep; b = mid; u = tt/0.55; } else { a = mid; b = foam; u = (tt-0.55)/0.45; }
+      const q = p*4; d[q] = a[0]+(b[0]-a[0])*u; d[q+1] = a[1]+(b[1]-a[1])*u; d[q+2] = a[2]+(b[2]-a[2])*u; d[q+3] = 255;
+    }
+    octx.putImageData(img, 0, 0);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(off, 0, 0, W, H);
+    // digue
+    const X = opts.wall*W, Y = opts.slitY*H, hs = opts.slitHalf*H;
+    ctx.fillStyle = C.sand; ctx.fillRect(X-4, 0, 8, Y-hs); ctx.fillRect(X-4, Y+hs, 8, H);
+    if (opts.overlay) opts.overlay(ctx, W, H, X, Y);
+  }
+  resize(); addEventListener('resize', resize);
+  loop(cv, draw);
+}
+
+waterField(document.getElementById('hero'), {wall:0.58, slitY:0.46, slitHalf:0.035, lam:0.03, speed:0.45, scale:3});
+
+/* ---------- TP1 : envelope ---------- */
+(() => {
+  const cv = document.getElementById('c1'), sl = document.getElementById('r1');
+  let G = fit(cv); addEventListener('resize', () => G = fit(cv));
+  const out = id => document.getElementById(id);
+  function draw(t){
+    const {ctx, w, h} = G, R = +sl.value;
+    out('r1v').textContent = R.toFixed(2);
+    ctx.clearRect(0,0,w,h);
+    const L = w*0.80, mid = h*0.48, amp = h*0.17, lam = L/2.6, k = 2*Math.PI/lam, om = 2*Math.PI*0.5, beta = 0;
+    // grid
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, mid+.5); ctx.lineTo(L, mid+.5); ctx.stroke();
+    // beach
+    ctx.fillStyle = C.sand; ctx.globalAlpha = .9;
+    ctx.beginPath(); ctx.moveTo(L - 30, h); ctx.lineTo(w, h*0.12); ctx.lineTo(w, h); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+    // water under surface
+    const X = i => i, eta = (x) => Math.cos(om*t - k*x) + R*Math.cos(om*t + k*x + beta);
+    const A = x => Math.sqrt(1 + R*R + 2*R*Math.cos(2*k*x + beta));
+    ctx.fillStyle = 'rgba(79,179,172,0.07)';
+    ctx.beginPath(); ctx.moveTo(0, h);
+    for (let x = 0; x <= L; x += 2) ctx.lineTo(x, mid - amp*eta(x)); ctx.lineTo(L, h); ctx.closePath(); ctx.fill();
+    // envelope band
+    ctx.fillStyle = 'rgba(240,122,82,0.10)';
+    ctx.beginPath();
+    for (let x = 0; x <= L; x += 2) ctx.lineTo(x, mid - amp*A(x));
+    for (let x = L; x >= 0; x -= 2) ctx.lineTo(x, mid + amp*A(x));
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = C.coral; ctx.lineWidth = 1.4;
+    for (const s of [1,-1]){ ctx.beginPath(); for (let x = 0; x <= L; x += 2) ctx.lineTo(x, mid - s*amp*A(x)); ctx.stroke(); }
+    // components
+    ctx.setLineDash([3,4]); ctx.strokeStyle = C.mute; ctx.lineWidth = 1;
+    ctx.beginPath(); for (let x = 0; x <= L; x += 2) ctx.lineTo(x, mid - amp*Math.cos(om*t - k*x)); ctx.stroke();
+    ctx.setLineDash([]); ctx.strokeStyle = C.dim;
+    ctx.beginPath(); for (let x = 0; x <= L; x += 2) ctx.lineTo(x, mid - amp*R*Math.cos(om*t + k*x + beta)); ctx.stroke();
+    // total surface
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 2.2;
+    ctx.beginPath(); for (let x = 0; x <= L; x += 2) ctx.lineTo(x, mid - amp*eta(x)); ctx.stroke();
+    // lambda/2 bracket between two maxima of the envelope
+    if (R > 0.04){
+      const x1 = (2*Math.PI - beta)/(2*k), x2 = x1 + lam/2, y = mid - amp*(1+R) - 18;
+      ctx.strokeStyle = C.mute; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x1, y+5); ctx.lineTo(x1, y); ctx.lineTo(x2, y); ctx.lineTo(x2, y+5); ctx.stroke();
+      ctx.fillStyle = C.mute; ctx.font = MONO; ctx.textAlign = 'center'; ctx.fillText('λ/2', (x1+x2)/2, y - 6);
+    }
+    // arrows
+    ctx.font = MONO; ctx.textAlign = 'left'; ctx.fillStyle = C.mute;
+    ctx.fillText('incidente →', 14, h - 18); ctx.fillText('← réfléchie', L - 120, h - 18);
+    ctx.fillStyle = '#3b2f1c'; ctx.fillText('plage', w - 64, h - 18);
+    const Amax = 1 + R, Amin = 1 - R;
+    out('o1a').textContent = Amax.toFixed(2); out('o1b').textContent = Amin.toFixed(2);
+    out('o1c').textContent = ((Amax+Amin)/2).toFixed(2); out('o1d').textContent = ((Amax-Amin)/(Amax+Amin)).toFixed(2);
+  }
+  loop(cv, draw);
+})();
+
+/* ---------- TP2 : tide ---------- */
+(() => {
+  // period (h), amplitude (cm, read on the report's spectra), non-linear flag, in report's 7-component reconstruction
+  const comps = [
+    {n:'O1', T:25.82, A:1.8, nl:0, on:1},
+    {n:'K1', T:23.93, A:3.34, nl:0, on:1},
+    {n:'M2', T:12.42, A:6.3, nl:0, on:1},
+    {n:'S2', T:12.00, A:2.57, nl:0, on:1},
+    {n:'MN4', T:6.27, A:0.20, nl:1, on:1},
+    {n:'M4', T:6.21, A:0.48, nl:1, on:1},
+    {n:'MS4', T:6.10, A:0.36, nl:1, on:1},
+  ];
+  const box = document.getElementById('chips');
+  comps.forEach(c => { const b = document.createElement('button'); b.className = 'chip' + (c.nl ? ' nl' : '') + ' on';
+    b.innerHTML = `${c.n} <span style="opacity:.7">${c.T.toFixed(2)} h</span>`; b.onclick = () => { c.on ^= 1; b.classList.toggle('on'); }; box.appendChild(b); });
+  const cv = document.getElementById('c2'), cs = document.getElementById('c2s');
+  let G = fit(cv), S = fit(cs); addEventListener('resize', () => { G = fit(cv); S = fit(cs); });
+  const eta = th => comps.reduce((s,c) => s + (c.on ? c.A*Math.cos(2*Math.PI*th/c.T) : 0), 0);
+  function draw(t){
+    const {ctx, w, h} = G, days = 15, hours = days*24, t0 = t*24*0.9; // ~0.9 day per second
+    ctx.clearRect(0,0,w,h);
+    const padL = 44, padR = 14, mid = h/2, sc = (h/2 - 22)/16;
+    ctx.font = MONO; ctx.fillStyle = C.dim; ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.textAlign = 'right';
+    for (const v of [-15,-10,-5,0,5,10,15]){ const y = mid - v*sc; ctx.beginPath(); ctx.moveTo(padL, y+.5); ctx.lineTo(w-padR, y+.5); ctx.globalAlpha = v ? .5 : 1; ctx.stroke(); ctx.globalAlpha = 1; ctx.fillText(v, padL - 8, y + 4); }
+    ctx.textAlign = 'center';
+    for (let d = Math.ceil(t0/24); d*24 < t0 + hours; d++){ const x = padL + (d*24 - t0)/hours*(w-padL-padR);
+      ctx.strokeStyle = C.line; ctx.beginPath(); ctx.moveTo(x+.5, 10); ctx.lineTo(x+.5, h-20); ctx.stroke();
+      if (d % 2 === 0) ctx.fillText('j' + d, x, h - 6); }
+    // envelope fill + line
+    ctx.beginPath();
+    for (let x = padL; x <= w - padR; x++){ const th = t0 + (x-padL)/(w-padL-padR)*hours; ctx.lineTo(x, mid - eta(th)*sc); }
+    ctx.strokeStyle = C.teal; ctx.lineWidth = 1.6; ctx.stroke();
+    // spectrum
+    const s = S.ctx, sw = S.w, sh = S.h; s.clearRect(0,0,sw,sh);
+    const lx = p => 44 + (Math.log(p) - Math.log(5))/(Math.log(28) - Math.log(5)) * (sw - 58);
+    s.strokeStyle = C.line; s.beginPath(); s.moveTo(44, sh-24.5); s.lineTo(sw-14, sh-24.5); s.stroke();
+    s.font = MONO; s.fillStyle = C.dim; s.textAlign = 'center';
+    for (const p of [6,8,12,16,24]){ s.fillText(p + ' h', lx(p), sh - 8); }
+    const amax = 6.5;
+    comps.forEach(c => { const x = lx(c.T), y = sh - 24 - c.A/amax*(sh-48);
+      s.strokeStyle = c.on ? (c.nl ? C.coral : C.teal) : C.line; s.lineWidth = 3; s.beginPath(); s.moveTo(x, sh-24); s.lineTo(x, y); s.stroke();
+      if (!c.nl){ s.fillStyle = c.on ? C.ink : C.dim; s.textAlign = c.n==='S2' ? 'right' : c.n==='M2' ? 'left' : 'center';
+        s.fillText(c.n, x + (c.n==='S2' ? -6 : c.n==='M2' ? 6 : 0), c.n==='S2'||c.n==='M2' ? y + 10 : y - 8); } });
+    s.textAlign = 'left'; s.fillStyle = C.coral; s.fillText('M4 · MS4 · MN4  (non linéaires)', lx(6.1) + 12, sh - 34);
+  }
+  loop(cv, draw);
+})();
+
+/* ---------- TP3 : diffraction ---------- */
+(() => {
+  const cv = document.getElementById('c3');
+  cv.style.height = cv.getAttribute('height') + 'px';
+  // geometry in metres, slit at x = 0 (positions from the report's schematic)
+  const span = {x0:-2.25, x1:1.6};
+  const toX = (m, W) => (m - span.x0)/(span.x1 - span.x0) * W;
+  waterField(cv, {wall:(0 - span.x0)/(span.x1 - span.x0), slitY:0.5, slitHalf:0.05, lam:0.25/(span.x1-span.x0), speed:0.6, scale:3,
+    overlay:(ctx, W, H, X, Y) => {
+      const mPerPx = (span.x1 - span.x0)/W;
+      const dot = (x, y, lab) => { ctx.fillStyle = C.coral; ctx.beginPath(); ctx.arc(x, y, 4, 0, 7); ctx.fill();
+        ctx.strokeStyle = 'rgba(240,122,82,.5)'; ctx.beginPath(); ctx.arc(x, y, 9, 0, 7); ctx.stroke();
+        if (lab){ ctx.fillStyle = C.ink; ctx.font = MONO; ctx.textAlign = 'center'; ctx.fillText(lab, x, y + 24); } };
+      // upstream: S4 at 1.7 m, S2 16 cm further, S1 17 cm further (report schematic)
+      [[-1.70,'S4'],[-1.86,'S2'],[-2.03,'S1']].forEach(([m,l]) => { const x = toX(m, W); if (x > 6) dot(x, Y, l); });
+      // downstream: 3 positions, S10 0.30 m off axis, S16 0.20 m above it, S14 0.20 m above that
+      [0.5, 1.0, 1.35].forEach((d, i) => { const x = toX(d, W);
+        [0.30, 0.50, 0.70].forEach(o => dot(x, Y - o/mPerPx, null));
+        ctx.fillStyle = C.ink; ctx.font = MONO; ctx.textAlign = 'center'; ctx.fillText(d.toFixed(2).replace('.', ',') + ' m', x, H - 14); });
+      ctx.fillStyle = C.ink; ctx.font = MONO; ctx.textAlign = 'left'; ctx.fillText('onde plane', 14, 22); ctx.fillText('onde cylindrique', X + 14, 22);
+    }});
+
+  const ce = document.getElementById('c3e'); let G = fit(ce); addEventListener('resize', () => { G = fit(ce); drawE(); });
+  const pts = [[0.5,0.0685],[1.0,0.0283],[1.35,0.0198]];
+  const Cfit = pts.reduce((s,[r,e]) => s + e/r, 0) / pts.reduce((s,[r]) => s + 1/(r*r), 0);
+  function drawE(){
+    const {ctx, w, h} = G; ctx.clearRect(0,0,w,h);
+    const pl = 54, pr = 18, pt = 20, pb = 34;
+    const X = r => pl + (r - 0)/(1.6) * (w - pl - pr), Y = e => h - pb - e/0.18*(h - pt - pb);
+    ctx.font = MONO; ctx.fillStyle = C.dim; ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+    ctx.textAlign = 'right'; for (const e of [0,0.05,0.10,0.15]){ const y = Y(e); ctx.beginPath(); ctx.moveTo(pl, y+.5); ctx.lineTo(w-pr, y+.5); ctx.stroke(); ctx.fillText(e.toFixed(2), pl-8, y+4); }
+    ctx.textAlign = 'center'; for (const r of [0,0.5,1,1.5]){ ctx.fillText(r.toFixed(1) + ' m', X(r), h - 12); }
+    // upstream constant
+    ctx.strokeStyle = C.teal; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(0), Y(0.1526)); ctx.lineTo(X(1.6), Y(0.1526)); ctx.stroke();
+    ctx.fillStyle = C.teal; ctx.textAlign = 'right'; ctx.fillText('amont (onde plane) : 0,153', w - pr, Y(0.1526) - 8);
+    // C/r fit
+    ctx.strokeStyle = C.mute; ctx.setLineDash([4,4]); ctx.lineWidth = 1.2; ctx.beginPath();
+    for (let r = 0.2; r <= 1.6; r += 0.01) ctx.lineTo(X(r), Y(Math.min(0.18, Cfit/r))); ctx.stroke(); ctx.setLineDash([]);
+    pts.forEach(([r,e]) => { ctx.fillStyle = C.coral; ctx.beginPath(); ctx.arc(X(r), Y(e), 5, 0, 7); ctx.fill();
+      ctx.fillStyle = C.ink; ctx.textAlign = 'left'; ctx.fillText(e.toFixed(4).replace('.', ','), X(r) + 9, Y(e) - 7); });
+    ctx.fillStyle = C.mute; ctx.textAlign = 'left'; ctx.fillText('aval : ajustement C/r', X(0.72), Y(0.088));
+  }
+  drawE();
+})();
+</script>
+</body>
+</html>
